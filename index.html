@@ -337,10 +337,11 @@ function render(){
   const q=$("q").value.trim().toLowerCase();
   const rows=items.filter(x=>q?(x.name+x.url+x.sub+x.cat).toLowerCase().includes(q):cur==="★"?x.fav:x.cat===cur);
   const g={};for(const x of rows){const k=q?x.cat+(x.sub?" / "+x.sub:""):cur==="★"?x.cat:x.sub||x.cat;(g[k]=g[k]||[]).push(x)}
-  $("list").innerHTML=Object.keys(g).map(k=>`<h2>${esc(k)}</h2><ul>${g[k].map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.url)}"><img loading="lazy" alt="" src="${ico(x.url)}" onerror="this.style.visibility='hidden'"><span>${esc(x.name)}</span></a></li>`).join("")}</ul>`).join("")||"<p>該当なし</p>";
+  $("list").innerHTML=Object.keys(g).map(k=>`<h2>${esc(k)}</h2><ul>${g[k].map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.url)}"><img loading="lazy" alt="" src="${ico(x.url)}" onerror="fb(this)" data-h="${esc(new URL(x.url).hostname)}"><span>${esc(x.name)}</span></a></li>`).join("")}</ul>`).join("")||"<p>該当なし</p>";
   $("tabs").innerHTML=cats.map(c=>`<button class="${!q&&c===cur?"on":""}" data-c="${esc(c)}">${c==="★"?"★ よく使う":esc(c)}</button>`).join("");
 }
-function ico(u){try{return "https://www.google.com/s2/favicons?sz=32&domain="+new URL(u).hostname}catch(e){return ""}}
+function ico(u){try{return "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&size=32&url="+encodeURIComponent(new URL(u).origin)}catch(e){return ""}}
+function fb(i){if(!i.dataset.s){i.dataset.s=1;i.src="https://icons.duckduckgo.com/ip3/"+i.dataset.h+".ico"}else i.style.visibility="hidden"}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 $("q").oninput=render;
 $("tabs").onclick=e=>{const c=e.target.dataset.c;if(c){cur=c;$("q").value="";render()}};
