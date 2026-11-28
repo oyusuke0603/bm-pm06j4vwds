@@ -18,9 +18,10 @@ header{position:sticky;top:0;background:var(--bg);padding:10px 16px;border-botto
 main{padding:8px 16px 40px;max-width:1100px;margin:auto}
 h2{font-size:15px;margin:22px 0 4px;color:var(--sub);border-bottom:1px solid var(--line)}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 16px}
-li a{display:block;padding:5px 2px;color:var(--fg);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li a{display:flex;align-items:center;gap:8px;padding:5px 2px;color:var(--fg);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li a:hover{color:var(--acc);text-decoration:underline}
-li a small{color:var(--sub);margin-left:6px}
+li a img{width:16px;height:16px;flex:none}
+li a span{overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -336,9 +337,10 @@ function render(){
   const q=$("q").value.trim().toLowerCase();
   const rows=items.filter(x=>q?(x.name+x.url+x.sub+x.cat).toLowerCase().includes(q):cur==="★"?x.fav:x.cat===cur);
   const g={};for(const x of rows){const k=q?x.cat+(x.sub?" / "+x.sub:""):cur==="★"?x.cat:x.sub||x.cat;(g[k]=g[k]||[]).push(x)}
-  $("list").innerHTML=Object.keys(g).map(k=>`<h2>${esc(k)}</h2><ul>${g[k].map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.url)}">${esc(x.name)}</a></li>`).join("")}</ul>`).join("")||"<p>該当なし</p>";
+  $("list").innerHTML=Object.keys(g).map(k=>`<h2>${esc(k)}</h2><ul>${g[k].map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.url)}"><img loading="lazy" alt="" src="${ico(x.url)}" onerror="this.style.visibility='hidden'"><span>${esc(x.name)}</span></a></li>`).join("")}</ul>`).join("")||"<p>該当なし</p>";
   $("tabs").innerHTML=cats.map(c=>`<button class="${!q&&c===cur?"on":""}" data-c="${esc(c)}">${c==="★"?"★ よく使う":esc(c)}</button>`).join("");
 }
+function ico(u){try{return "https://www.google.com/s2/favicons?sz=32&domain="+new URL(u).hostname}catch(e){return ""}}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 $("q").oninput=render;
 $("tabs").onclick=e=>{const c=e.target.dataset.c;if(c){cur=c;$("q").value="";render()}};
